@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blessed Jegbefumwen, control systems and AI engineer</title>
+<meta name="description" content="Control systems and AI engineer in the UK. Learning-based control for cars, robot arms and mobile robots, and code merged into Drake, Nav2, acados and SUMO.">
+<meta property="og:title" content="Blessed Jegbefumwen, control systems and AI engineer">
+<meta property="og:description" content="Drive the lead car and watch my neural controller follow it, live in the browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://blessedefe4real.github.io/">
+<meta property="og:image" content="https://blessedefe4real.github.io/assets/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#005ea8">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#projects">Skip to projects</a>
+<header class="hero">
+  <nav class="w" aria-label="Main">
+    <a href="#projects">Projects</a><a href="#open-source">Open source</a><a href="#papers">Papers and software</a><a href="#background">Background</a><a href="#contact">Contact</a>
+  </nav>
+  <div class="w intro">
+    <h1>Blessed Jegbefumwen</h1>
+    <p>Control systems and AI engineer in the UK. I build controllers that learn from data, test them until they fail, and publish what I find.</p>
+  </div>
+  <div id="demo">
+    <canvas id="road" role="img" aria-label="Animation of a yellow lead car followed by white cars on a motorway. The number between two cars is the gap in metres."></canvas>
+    <div class="w panel">
+      <div>
+        <p>You drive the yellow car. My neural controller drives every white one, running live in this page.</p>
+        <div class="controls">
+          <button class="go" id="brake" type="button">Brake hard</button>
+          <button id="play" type="button">Pause</button>
+          <label class="speed">Lead car speed: <b id="speedOut">56 mph</b><input id="speed" type="range" min="0" max="60" value="56"></label>
+          <fieldset><legend>White cars driven by</legend>
+            <label><input type="radio" name="ctl" value="nmpc" checked>Neural controller</label>
+            <label><input type="radio" name="ctl" value="pid">Standard PID</label>
+          </fieldset>
+        </div>
+      </div>
+      <div>
+        <canvas id="trace" role="img" aria-label="Chart of the speed of each car in miles per hour over the last 45 seconds"></canvas>
+        <p class="note">Speed of each car in mph, last 45 seconds. This is the 19,329-weight network from <a href="#neurocruise">NeuroCruise</a> without its safety fallback, at the 2-second gap it was trained for. Your car brakes at up to 4 m/s²; the white cars are limited to 3.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="projects"><div class="w">
+  <h2>Projects</h2>
+  <p class="lead">Each one starts from a method engineers already use, adds learning where it helps, and compares the two on data neither was tuned on. All results are from simulation or recorded data. None has run on hardware yet.</p>
+
+  <article class="project" id="neurocruise">
+    <figure><svg viewBox="0 0 660 400" role="img" aria-labelledby="ct cd"><title id="ct">How much each car amplifies braking, by time gap</title><desc id="cd">At a 0.8 second gap the textbook MPC amplifies a disturbance by 1.38 per car, PID by 1.06, and the MPC with a learned forecast shrinks it to 0.99.</desc><line x1="60" x2="620" y1="288.6" y2="288.6" stroke="#10233A" stroke-width="1.5"/><text x="50" y="293.6" text-anchor="end">1.0</text><line x1="60" x2="620" y1="205.7" y2="205.7" stroke="#D5DFE9" stroke-width="1"/><text x="50" y="210.7" text-anchor="end">1.2</text><line x1="60" x2="620" y1="122.9" y2="122.9" stroke="#D5DFE9" stroke-width="1"/><text x="50" y="127.9" text-anchor="end">1.4</text><line x1="60" x2="620" y1="40.0" y2="40.0" stroke="#D5DFE9" stroke-width="1"/><text x="50" y="45.0" text-anchor="end">1.6</text><text x="60.0" y="356" text-anchor="middle">0.6</text><text x="140.0" y="356" text-anchor="middle">0.8</text><text x="220.0" y="356" text-anchor="middle">1.0</text><text x="300.0" y="356" text-anchor="middle">1.2</text><text x="420.0" y="356" text-anchor="middle">1.5</text><text x="620.0" y="356" text-anchor="middle">2.0</text><text x="340" y="386" text-anchor="middle">Time gap between cars (seconds)</text><polyline fill="none" stroke="#B4451A" stroke-width="3" stroke-linejoin="round" points="60.0,54.1 140.0,130.7 220.0,282.4 300.0,289.4 420.0,295.2 620.0,299.3"/><circle cx="60.0" cy="54.1" r="4.5" fill="#B4451A"><title>Textbook MPC, 0.6 s gap: 1.566</title></circle><circle cx="140.0" cy="130.7" r="4.5" fill="#B4451A"><title>Textbook MPC, 0.8 s gap: 1.381</title></circle><circle cx="220.0" cy="282.4" r="4.5" fill="#B4451A"><title>Textbook MPC, 1 s gap: 1.015</title></circle><circle cx="300.0" cy="289.4" r="4.5" fill="#B4451A"><title>Textbook MPC, 1.2 s gap: 0.998</title></circle><circle cx="420.0" cy="295.2" r="4.5" fill="#B4451A"><title>Textbook MPC, 1.5 s gap: 0.984</title></circle><circle cx="620.0" cy="299.3" r="4.5" fill="#B4451A"><title>Textbook MPC, 2 s gap: 0.974</title></circle><polyline fill="none" stroke="#64748A" stroke-width="3" stroke-linejoin="round" points="60.0,236.4 140.0,263.7 220.0,282.8 300.0,291.5 420.0,298.5 620.0,302.7"/><circle cx="60.0" cy="236.4" r="4.5" fill="#64748A"><title>PID, 0.6 s gap: 1.126</title></circle><circle cx="140.0" cy="263.7" r="4.5" fill="#64748A"><title>PID, 0.8 s gap: 1.06</title></circle><circle cx="220.0" cy="282.8" r="4.5" fill="#64748A"><title>PID, 1 s gap: 1.014</title></circle><circle cx="300.0" cy="291.5" r="4.5" fill="#64748A"><title>PID, 1.2 s gap: 0.993</title></circle><circle cx="420.0" cy="298.5" r="4.5" fill="#64748A"><title>PID, 1.5 s gap: 0.976</title></circle><circle cx="620.0" cy="302.7" r="4.5" fill="#64748A"><title>PID, 2 s gap: 0.966</title></circle><polyline fill="none" stroke="#005EA8" stroke-width="3" stroke-linejoin="round" points="60.0,286.5 140.0,293.1 220.0,295.6 300.0,296.9 420.0,298.5 620.0,300.6"/><circle cx="60.0" cy="286.5" r="4.5" fill="#005EA8"><title>MPC with learned forecast, 0.6 s gap: 1.005</title></circle><circle cx="140.0" cy="293.1" r="4.5" fill="#005EA8"><title>MPC with learned forecast, 0.8 s gap: 0.989</title></circle><circle cx="220.0" cy="295.6" r="4.5" fill="#005EA8"><title>MPC with learned forecast, 1 s gap: 0.983</title></circle><circle cx="300.0" cy="296.9" r="4.5" fill="#005EA8"><title>MPC with learned forecast, 1.2 s gap: 0.98</title></circle><circle cx="420.0" cy="298.5" r="4.5" fill="#005EA8"><title>MPC with learned forecast, 1.5 s gap: 0.976</title></circle><circle cx="620.0" cy="300.6" r="4.5" fill="#005EA8"><title>MPC with learned forecast, 2 s gap: 0.971</title></circle><text x="84" y="61" fill="#B4451A" class="k">Textbook MPC</text><text x="88" y="233" fill="#56657A" class="k">PID</text><text x="68" y="316" fill="#005EA8" class="k">MPC with learned forecast</text><text x="620" y="280" text-anchor="end" class="wide">Above this line, braking grows down the queue</text></svg><figcaption>How much each car amplifies the braking of the car ahead, in a queue of eight. Forecasting the car in front keeps the queue calm at a 0.8-second gap, where the textbook controller amplifies braking by 38% per car. Above 1.0, braking grows down the queue.</figcaption></figure>
+    <div>
+      <h3>NeuroCruise</h3>
+      <p class="what">Adaptive cruise control that predicts what the car ahead will do next.</p>
+      <dl class="r">
+        <div><dt>40% lower</dt><dd>worst safe-distance violation than a textbook MPC, over 30 unseen traffic runs (95% CI 37 to 43%)</dd></div>
+        <div><dt>406</dt><dd>real drivers from the US-101 motorway dataset used to tune and test it</dd></div>
+        <div><dt>18× faster</dt><dd>when the controller is distilled into a neural network, then exported as C and checked against the original</dd></div>
+      </dl>
+      <p class="miss"><b>What failed first.</b> Trained only on synthetic traffic, the forecaster did worse on real drivers than assuming constant speed. Fine-tuning on 203 real drivers fixed it.</p>
+      <p class="links"><a href="https://neurocruise.streamlit.app">Open the live dashboard</a><a href="https://github.com/blessedefe4real/NeuroCruise">Code</a><a href="https://github.com/blessedefe4real/NeuroCruise/blob/main/docs/NeuroCruise_Technical_Report.pdf">Technical report</a></p>
+    </div>
+  </article>
+
+  <article class="project" id="synapsearm">
+    <figure><img src="media/synapsearm.png" width="1330" height="520" loading="lazy" alt="Left, a hand-drawn sketch of a robot arm and a sun. Right, the same drawing traced as robot pen strokes with short travel moves between them."><figcaption>A hand-drawn picture on the left becomes a program for an ABB robot on the right, with 87% less travel between strokes.</figcaption></figure>
+    <div>
+      <h3>SynapseArm</h3>
+      <p class="what">Learning for industrial robot arms: faster motion solving, better tracking and early fault detection.</p>
+      <dl class="r">
+        <div><dt>99.5%</dt><dd>of arm positions solved with a neural first guess, against 38% for the classical solver from its home pose</dd></div>
+        <div><dt>0.956</dt><dd>fault-detection AUC on simulated UR5e arms when physics and learning are combined, against 0.91 for learning alone</dd></div>
+        <div><dt>8,600</dt><dd>simulated arms, roughly, across two robot models (UR5e and Franka Panda)</dd></div>
+      </dl>
+      <p class="miss"><b>What failed first.</b> Calibrating each arm on an ordinary move made fault detection worse. It took a purpose-built calibration motion to improve overall accuracy.</p>
+      <p class="links"><a href="https://blessedefe4real.github.io/SynapseArm/">Draw something for the arm</a><a href="https://github.com/blessedefe4real/SynapseArm">Code</a></p>
+    </div>
+  </article>
+
+  <article class="project" id="wayfinder">
+    <figure><video controls muted playsinline preload="none" poster="media/wayfinder.jpg" width="1280" height="720" aria-label="Replay of a full Wayfinder mission"><source src="media/wayfinder.mp4" type="video/mp4"></video><figcaption>One full mission with no map given. Left, what is really there. Right, the map the robot builds as it drives.</figcaption></figure>
+    <div>
+      <h3>Wayfinder</h3>
+      <p class="what">A mobile robot that finds its way, avoids obstacles and follows a person, rebuilt from my MSc coursework.</p>
+      <dl class="r">
+        <div><dt>36 to 84.5%</dt><dd>of unseen rooms completed, from the original rule-based navigation to the learned policy</dd></div>
+        <div><dt>5 to 90%</dt><dd>of missions completed with no map and uncalibrated wheels, after moving from sonar to lidar</dd></div>
+        <div><dt>111</dt><dd>automated tests, including the equations in the original report</dd></div>
+      </dl>
+      <p class="miss"><b>What did not work.</b> A learned safety critic ranked risk well but did not prevent crashes. It stays in the code as a documented negative result.</p>
+      <p class="links"><a href="https://github.com/blessedefe4real/wayfinder/blob/main/paper/main.pdf">Read the draft paper</a><a href="https://github.com/blessedefe4real/wayfinder">Code</a></p>
+    </div>
+  </article>
+</div></section>
+
+<section class="oss" id="open-source"><div class="w">
+  <h2>Open source</h2>
+  <p class="lead">Since November 2026, maintainers have merged <!--merged-->58<!--/merged--> of my pull requests into <!--projects-->11<!--/projects--> robotics, control and AI projects. Every one links to its public review.</p>
+  <ul class="picks">
+    <li><b>Drake</b><a href="https://github.com/RobotLocomotion/drake/pull/25402">Corrected the distance gradient for shapes that touch far from the origin</a></li>
+    <li><b>Drake</b><a href="https://github.com/RobotLocomotion/drake/pull/25360">Fixed a contact-solver crash when a constraint is attached to the world</a></li>
+    <li><b>Nav2</b><a href="https://github.com/ros-navigation/navigation2/pull/6947">Kept a robot’s last saved position when writing a new one fails</a></li>
+    <li><b>acados</b><a href="https://github.com/acados/acados/pull/2057">Added custom Hessians for external costs</a></li>
+    <li><b>Eclipse SUMO</b><a href="https://github.com/eclipse-sumo/sumo/pull/18517">Made traffic signals respect the current maximum green time in free mode</a></li>
+    <li><b>Darts</b><a href="https://github.com/unit8co/darts/pull/3388">Added Bayesian linear regression to the forecasting models</a></li>
+  </ul>
+  <h3 class="sub">Everything, by project</h3>
+<!--rows-->
+<details><summary><b>acados</b><span class="about">fast solvers for optimal control</span><span class="tally">14 merged, 1 under review</span></summary><ul><li><a href="https://github.com/acados/acados/pull/2095">CONL: compute the cost gradient without evaluating the outer Hessian</a> <span>merged 22 Dec 2026</span></li><li><a href="https://github.com/acados/acados/pull/2054">Mixed dynamics: use the shortest prefix of discrete states as continuous inputs</a> <span>merged 22 Dec 2026</span></li><li><a href="https://github.com/acados/acados/pull/2056">Add globalization test with one-sided constraints</a> <span>merged 15 Dec 2026</span></li><li><a href="https://github.com/acados/acados/pull/2057">External cost: allow a custom Hessian wrt (u, x, z)</a> <span>merged 14 Dec 2026</span></li><li><a href="https://github.com/acados/acados/pull/2031">Python: remove features deprecated in v0.4.0, v0.5.4 and v0.5.5</a> <span>merged 7 Dec 2026</span></li><li><a href="https://github.com/acados/acados/pull/2030">AcadosCasadiOcpSolver: allow updating the initial state with single shooting</a> <span>merged 4 Dec 2026</span></li><li><a href="https://github.com/acados/acados/pull/2029">Python interface: only generate NLS cost and h constraint Hessians when used</a> <span>merged 4 Dec 2026</span></li><li><a href="https://github.com/acados/acados/pull/2027">qpOASES: fail cleanly for QPs exceeding QPOASES_NVMAX / QPOASES_NCMAX</a> <span>merged 1 Dec 2026</span></li><li><a href="https://github.com/acados/acados/pull/2026">Update qpOASES to fix build with GCC &gt;= 14</a> <span>merged 1 Dec 2026</span></li><li><a href="https://github.com/acados/acados/pull/1997">CMake: support Clarabel with ACADOS_INSTALL_DIR outside the source dir</a> <span>merged 11 Nov 2026</span></li><li><a href="https://github.com/acados/acados/pull/1999">C: avoid dgemm_tn in integrator cost of NLS and CONL cost modules</a> <span>merged 10 Nov 2026</span></li><li><a href="https://github.com/acados/acados/pull/1998">CMake: select BLASFEO target from the target processor</a> <span>merged 10 Nov 2026</span></li><li><a href="https://github.com/acados/acados/pull/1996">C: move sim opts calculate_size and assign to sim_common</a> <span>merged 10 Nov 2026</span></li><li><a href="https://github.com/acados/acados/pull/1995">zoRO custom update: use terminal constraint Jacobians at stage N</a> <span>merged 10 Nov 2026</span></li><li><a href="https://github.com/acados/acados/pull/2055">Python: remove features deprecated in v0.5.6</a> <span>under review</span></li></ul></details>
+<details><summary><b>Drake</b><span class="about">robot dynamics and model-based design</span><span class="tally">10 merged</span></summary><ul><li><a href="https://github.com/RobotLocomotion/drake/pull/25421">[parsing] FlattenModelDirectives keeps member_groups of namespaced groups</a> <span>merged 16 Dec 2026</span></li><li><a href="https://github.com/RobotLocomotion/drake/pull/25420">[geometry] Validate geometry registration before modifying GeometryState</a> <span>merged 16 Dec 2026</span></li><li><a href="https://github.com/RobotLocomotion/drake/pull/25402">[geometry] Fix signed-distance gradient for touching shapes far from origin</a> <span>merged 15 Dec 2026</span></li><li><a href="https://github.com/RobotLocomotion/drake/pull/25362">[geometry] Leave GeometryState unchanged when frame registration or rename fails</a> <span>merged 15 Dec 2026</span></li><li><a href="https://github.com/RobotLocomotion/drake/pull/25360">[multibody] Fix SAP crash for constraints attached to the world body</a> <span>merged 15 Dec 2026</span></li><li><a href="https://github.com/RobotLocomotion/drake/pull/25261">[math] RotationMatrix::IsValid() rejects non-finite elements</a> <span>merged 23 Nov 2026</span></li><li><a href="https://github.com/RobotLocomotion/drake/pull/25226">[multibody] Fix per-instance actuator index queries pre-finalize</a> <span>merged 18 Nov 2026</span></li><li><a href="https://github.com/RobotLocomotion/drake/pull/25225">[geometry] Name the model file tag in missing hydroelastic property errors</a> <span>merged 16 Nov 2026</span></li><li><a href="https://github.com/RobotLocomotion/drake/pull/25224">[geometry] Clarify Meshcat::PublishRecording() docs</a> <span>merged 16 Nov 2026</span></li><li><a href="https://github.com/RobotLocomotion/drake/pull/25228">[pydrake] Fix DrakeGymEnv ignoring the info_handler argument</a> <span>merged 11 Nov 2026</span></li></ul></details>
+<details><summary><b>Nav2</b><span class="about">the ROS 2 navigation stack</span><span class="tally">10 merged</span></summary><ul><li><a href="https://github.com/ros-navigation/navigation2/pull/6980">map_io: fail the save when the map yaml cannot be written</a> <span>merged 28 Dec 2026</span></li><li><a href="https://github.com/ros-navigation/navigation2/pull/7006">Route graphs: require unique edge ids</a> <span>merged 23 Dec 2026</span></li><li><a href="https://github.com/ros-navigation/navigation2/pull/6985">AppendGoalPoseToGoals/GetPoseFromPath: fail when a required input is …</a> <span>merged 16 Dec 2026</span></li><li><a href="https://github.com/ros-navigation/navigation2/pull/6947">AMCL: keep the previous saved pose when writing a new one fails</a> <span>merged 16 Dec 2026</span></li><li><a href="https://github.com/ros-navigation/navigation2/pull/6912">Apply runtime updates of docking timeouts and following max_retries</a> <span>merged 11 Dec 2026</span></li><li><a href="https://github.com/ros-navigation/navigation2/pull/6753">Costmap2DROS: stop using the robot radius when a footprint is set at runtime</a> <span>merged 19 Nov 2026</span></li><li><a href="https://github.com/ros-navigation/navigation2/pull/6751">NavigateToPose/NavigateThroughPoses: don&#x27;t send a goal when none is provided</a> <span>merged 17 Nov 2026</span></li><li><a href="https://github.com/ros-navigation/navigation2/pull/6754">map_io: don&#x27;t round the map resolution to 3 decimals when saving</a> <span>merged 16 Nov 2026</span></li><li><a href="https://github.com/ros-navigation/navigation2/pull/6752">BasicNavigator.lifecycleStartup: wait for the STARTUP request to finish</a> <span>merged 9 Nov 2026</span></li><li><a href="https://github.com/ros-navigation/navigation2/pull/6750">DistanceController: read distance port each time the node starts</a> <span>merged 9 Nov 2026</span></li></ul></details>
+<details><summary><b>Eclipse SUMO</b><span class="about">traffic simulation</span><span class="tally">7 merged, 3 under review</span></summary><ul><li><a href="https://github.com/eclipse-sumo/sumo/pull/19807">TraCI: id list and count in context subscriptions refer to the context objects (fix #3473)</a> <span>merged 12 Dec 2026</span></li><li><a href="https://github.com/eclipse-sumo/sumo/pull/19801">netconvert: write allow=&quot;all&quot; in plain-xml if the edge type restricts permissions (fix #5861)</a> <span>merged 12 Dec 2026</span></li><li><a href="https://github.com/eclipse-sumo/sumo/pull/18518">LC2013: keep keepRight working when lcSpeedGain &lt;= 0 (fix #17793)</a> <span>merged 23 Nov 2026</span></li><li><a href="https://github.com/eclipse-sumo/sumo/pull/18574">netedit: refresh current frame after (re)loading data elements (fix #18488)</a> <span>merged 16 Nov 2026</span></li><li><a href="https://github.com/eclipse-sumo/sumo/pull/18573">OSG view: do not swallow Ctrl+F (fullscreen) as camera mode switch (fix #18471)</a> <span>merged 16 Nov 2026</span></li><li><a href="https://github.com/eclipse-sumo/sumo/pull/18517">NEMA: apply current max green in free mode (fix #18513)</a> <span>merged 16 Nov 2026</span></li><li><a href="https://github.com/eclipse-sumo/sumo/pull/18516">NEMA: require one phase per ring for barrierPhases and coordinatePhases (fix #18514)</a> <span>merged 16 Nov 2026</span></li><li><a href="https://github.com/eclipse-sumo/sumo/pull/19800">netconvert: keep macroscopic connector edges on re-import and in plain-xml (fix #2929)</a> <span>under review</span></li><li><a href="https://github.com/eclipse-sumo/sumo/pull/19794">netconvert: keep global network attributes in plain-xml output (fix #3826)</a> <span>under review</span></li><li><a href="https://github.com/eclipse-sumo/sumo/pull/19790">TraCI: remove subscriptions of POIs and polygons that no longer exist (fix #7115)</a> <span>under review</span></li></ul></details>
+<details><summary><b>ArduPilot</b><span class="about">autopilot for drones, rovers and boats</span><span class="tally">4 merged, 1 under review</span></summary><ul><li><a href="https://github.com/ArduPilot/ardupilot/pull/35052">AC_Autorotation: widen AROT_COL_FILT_E documented range</a> <span>merged 14 Dec 2026</span></li><li><a href="https://github.com/ArduPilot/ardupilot/pull/35053">Blimp: fix LOIT_POS_LAG documented range</a> <span>merged 15 Nov 2026</span></li><li><a href="https://github.com/ArduPilot/ardupilot/pull/35054">Rover: allow -1 in DOCK_DIR documented range</a> <span>merged 9 Nov 2026</span></li><li><a href="https://github.com/ArduPilot/ardupilot/pull/35055">AP_Soaring: allow -1 in SOAR_MAX_DRIFT and SOAR_MAX_RADIUS ranges</a> <span>merged 7 Nov 2026</span></li><li><a href="https://github.com/ArduPilot/ardupilot/pull/35046">AP_Periph: rename RC_PORT to RC1_PORT and fix port parameter docs</a> <span>under review</span></li></ul></details>
+<details><summary><b>Gymnasium</b><span class="about">reinforcement learning environments</span><span class="tally">4 merged, 1 under review</span></summary><ul><li><a href="https://github.com/Farama-Foundation/Gymnasium/pull/1839">Reset the environment before benchmarking render</a> <span>merged 18 Dec 2026</span></li><li><a href="https://github.com/Farama-Foundation/Gymnasium/pull/1840">Support an inferred -1 dimension in ReshapeObservation</a> <span>merged 1 Dec 2026</span></li><li><a href="https://github.com/Farama-Foundation/Gymnasium/pull/1842">Use the spec&#x27;s max_episode_steps for max_episode_steps=None in make_vec vector entry point mode</a> <span>merged 29 Nov 2026</span></li><li><a href="https://github.com/Farama-Foundation/Gymnasium/pull/1843">Disable CartPoleVectorEnv&#x27;s time limit for a non-positive max_episode_steps</a> <span>merged 22 Nov 2026</span></li><li><a href="https://github.com/Farama-Foundation/Gymnasium/pull/1841">Fix OneOf jsonable conversion for Dict, Tuple and stacked Sequence subspaces</a> <span>under review</span></li></ul></details>
+<details><summary><b>HighwayEnv</b><span class="about">driving environments for reinforcement learning</span><span class="tally">3 merged, 3 under review</span></summary><ul><li><a href="https://github.com/Farama-Foundation/HighwayEnv/pull/763">docs: document the Dict observation space of KinematicsGoal and parking</a> <span>merged 26 Dec 2026</span></li><li><a href="https://github.com/Farama-Foundation/HighwayEnv/pull/760">docs: explain the speed, lane and time bins of the TTC observation</a> <span>merged 26 Dec 2026</span></li><li><a href="https://github.com/Farama-Foundation/HighwayEnv/pull/765">fix(action): reject non-finite continuous actions with a clear error</a> <span>merged 30 Nov 2026</span></li><li><a href="https://github.com/Farama-Foundation/HighwayEnv/pull/764">fix(rendering): keep the video recorder frame rate in sync with the config</a> <span>under review</span></li><li><a href="https://github.com/Farama-Foundation/HighwayEnv/pull/762">fix(highway): consider every controlled vehicle in multi-agent highway-v0</a> <span>under review</span></li><li><a href="https://github.com/Farama-Foundation/HighwayEnv/pull/761">feat(graphics): add view_center config to render a fixed area of the road</a> <span>under review</span></li></ul></details>
+<details><summary><b>Darts</b><span class="about">time-series forecasting</span><span class="tally">2 merged, 1 under review</span></summary><ul><li><a href="https://github.com/unit8co/darts/pull/3388">Add likelihood=&quot;gaussian&quot; (Bayesian linear regression) to LinearRegressionModel</a> <span>merged 17 Nov 2026</span></li><li><a href="https://github.com/unit8co/darts/pull/3387">Skip failing hyperparameter combinations in gridsearch()</a> <span>merged 17 Nov 2026</span></li><li><a href="https://github.com/unit8co/darts/pull/3389">Support covariates in FilteringAnomalyModel</a> <span>under review</span></li></ul></details>
+<details><summary><b>Isaac Lab</b><span class="about">robot learning on NVIDIA Isaac Sim</span><span class="tally">2 merged</span></summary><ul><li><a href="https://github.com/isaac-sim/IsaacLab/pull/8975">Remove the container PID limit for Isaac Lab services</a> <span>merged 8 Dec 2026</span></li><li><a href="https://github.com/isaac-sim/IsaacLab/pull/8973">Use the simulation rendering dt for OVRTX render steps</a> <span>merged 30 Nov 2026</span></li></ul></details>
+<details><summary><b>Anomalib</b><span class="about">visual anomaly detection</span><span class="tally">1 merged, 4 under review</span></summary><ul><li><a href="https://github.com/open-edge-platform/anomalib/pull/3983">fix(application): verify HTTPS downloads against the system certificate store</a> <span>merged 14 Dec 2026</span></li><li><a href="https://github.com/open-edge-platform/anomalib/pull/4032">fix(application): align heatmaps of center-cropped models with the image</a> <span>under review</span></li><li><a href="https://github.com/open-edge-platform/anomalib/pull/3905">fix(metrics): normalize AUPRO by fpr_limit and document pre-v2.3 behaviour</a> <span>under review</span></li><li><a href="https://github.com/open-edge-platform/anomalib/pull/3903">fix(application): wait for the backend before rendering Anomalib Studio</a> <span>under review</span></li><li><a href="https://github.com/open-edge-platform/anomalib/pull/3901">test(engine): cover PatchCore checkpoint restore with custom pre-processor</a> <span>under review</span></li></ul></details>
+<details><summary><b>qpOASES</b><span class="about">quadratic programming solver, acados fork</span><span class="tally">1 merged</span></summary><ul><li><a href="https://github.com/acados/qpOASES/pull/7">QProblemCPY: pass Constraints pointers to ConstraintsCPY</a> <span>merged 26 Nov 2026</span></li></ul></details>
+<details><summary><b>MuJoCo</b><span class="about">physics simulation</span><span class="tally">7 under review</span></summary><ul><li><a href="https://github.com/google-deepmind/mujoco/pull/4219">Do not auto-sleep trees connected to a mocap body by a force-producing tendon</a> <span>under review</span></li><li><a href="https://github.com/google-deepmind/mujoco/pull/3945">USD decoder: let newton:inertia override diagonalInertia and principalAxes</a> <span>under review</span></li><li><a href="https://github.com/google-deepmind/mujoco/pull/3944">MJCF: add facenormal and facetexcoord to &lt;mesh&gt; so meshes with per-corner data round-trip</a> <span>under review</span></li><li><a href="https://github.com/google-deepmind/mujoco/pull/3926">USD decoder: apply each end of inertiaGroupRange on its own</a> <span>under review</span></li><li><a href="https://github.com/google-deepmind/mujoco/pull/3925">Wait for the passive viewer&#x27;s render thread when it is closed</a> <span>under review</span></li><li><a href="https://github.com/google-deepmind/mujoco/pull/3912">Studio: open the Windows file dialog when the default path has mixed separators</a> <span>under review</span></li><li><a href="https://github.com/google-deepmind/mujoco/pull/3775">Keep the default class map in sync when a default is renamed</a> <span>under review</span></li></ul></details>
+<details><summary><b>PythonRobotics</b><span class="about">robotics algorithms in Python</span><span class="tally">5 under review</span></summary><ul><li><a href="https://github.com/AtsushiSakai/PythonRobotics/pull/1510">Return an empty path from A* when the goal is unreachable (fixes #1509)</a> <span>under review</span></li><li><a href="https://github.com/AtsushiSakai/PythonRobotics/pull/1507">Fix bidirectional A* crash when the goal is unreachable (fixes #1504)</a> <span>under review</span></li><li><a href="https://github.com/AtsushiSakai/PythonRobotics/pull/1506">Fix DFS crash for unreachable goal and start equal to goal (fixes #1503)</a> <span>under review</span></li><li><a href="https://github.com/AtsushiSakai/PythonRobotics/pull/1505">Fix BFS crash for unreachable goal and start equal to goal (fixes #1502)</a> <span>under review</span></li><li><a href="https://github.com/AtsushiSakai/PythonRobotics/pull/1495">Compute grid node index from grid indices only (#1318)</a> <span>under review</span></li></ul></details>
+<details><summary><b>do-mpc</b><span class="about">model predictive control in Python</span><span class="tally">5 under review</span></summary><ul><li><a href="https://github.com/do-mpc/do-mpc/pull/551">FAQ: time-varying set-point trajectories and MPC/simulator sync</a> <span>under review</span></li><li><a href="https://github.com/do-mpc/do-mpc/pull/550">Fix input validation in MPC.set_objective</a> <span>under review</span></li><li><a href="https://github.com/do-mpc/do-mpc/pull/549">Document the &#x27;default&#x27; entry of model variable structures</a> <span>under review</span></li><li><a href="https://github.com/do-mpc/do-mpc/pull/548">Fix horizon indexing in set_objective / set_rterm docs</a> <span>under review</span></li><li><a href="https://github.com/do-mpc/do-mpc/pull/547">Fix long var_type names in Model.set_variable</a> <span>under review</span></li></ul></details>
+<details><summary><b>Ray</b><span class="about">distributed computing for AI</span><span class="tally">2 under review</span></summary><ul><li><a href="https://github.com/ray-project/ray/pull/68997">[RLlib] Fix save_to_path KeyError for components with an empty state</a> <span>under review</span></li><li><a href="https://github.com/ray-project/ray/pull/68996">[Data] Reuse ActorPoolMapOperator worker class across executions</a> <span>under review</span></li></ul></details>
+<!--/rows-->
+  <p class="note">Updated <!--date-->28 December 2026<!--/date-->.</p>
+</div></section>
+
+<section id="papers"><div class="w">
+  <h2>Papers and software</h2>
+  <ul class="papers">
+    <li><div><b>What Does a Classic Mobile-Robot Mission Need? A Held-Out Simulation Study of Learned and Probabilistic Components for a Pioneer P3-DX</b>Draft paper, not yet peer reviewed</div><p class="links"><a href="https://github.com/blessedefe4real/wayfinder/blob/main/paper/main.pdf">PDF</a><a href="https://github.com/blessedefe4real/wayfinder/tree/main/paper">Source</a></p></li>
+    <li><div><b>NeuroCruise: Learning-Augmented Model Predictive Control for Adaptive Cruise Control</b>Software and technical report, 2026</div><p class="links"><a href="https://doi.org/10.5281/zenodo.25395084">doi.org/10.5281/zenodo.25395084</a><a href="https://github.com/blessedefe4real/NeuroCruise/blob/main/docs/NeuroCruise_Technical_Report.pdf">Report</a></p></li>
+    <li><div><b>SynapseArm: physics-informed learning for industrial robot arms, with a fleet-scale fault-detection benchmark</b>Software, 2026</div><p class="links"><a href="https://doi.org/10.5281/zenodo.25395092">doi.org/10.5281/zenodo.25395092</a></p></li>
+  </ul>
+</div></section>
+
+<section id="background" style="padding-top:0"><div class="w two">
+  <div>
+    <h2>Background</h2>
+    <p class="lead">MSc Advanced Control Systems, University of Salford.</p>
+    <p style="margin-top:1rem">My 2025 dissertation simulated adaptive cruise control with model predictive control in MATLAB and Simulink. NeuroCruise is its second version. Going back through the original logs, I found the first controller never penalised the gap between cars, so I rebuilt it from the model up.</p>
+    <p>I now work as an independent researcher.</p>
+  </div>
+  <dl class="skills">
+    <div><dt>Control</dt><dd>Model predictive control, PID, computed torque, stability analysis, Kalman filtering, Bayesian tuning</dd></div>
+    <div><dt>Machine learning</dt><dd>PyTorch, recurrent forecasting, reinforcement and imitation learning, evolution strategies, Gaussian processes, scikit-learn</dd></div>
+    <div><dt>Robotics</dt><dd>ROS 2, MuJoCo, SLAM, Monte Carlo localisation, robot dynamics, inverse kinematics, ABB RAPID</dd></div>
+    <div><dt>Software</dt><dd>Python, C and C++, MATLAB and Simulink, JavaScript, Docker, GitHub Actions</dd></div>
+    <div><dt>Evaluation</dt><dd>Held-out testing, paired bootstrap confidence intervals, ablations, robustness studies</dd></div>
+  </dl>
+</div></section>
+</main>
+
+<footer id="contact"><div class="w">
+  <h2>Contact</h2>
+  <p>I am interested in control, robotics and AI work, and in research collaborations.</p>
+  <p class="links"><a href="https://github.com/blessedefe4real">GitHub</a>
+  <!-- Add yours, then delete this line and the two comment marks:
+  <a href="https://www.linkedin.com/in/YOUR-NAME">LinkedIn</a>
+  <a href="mailto:YOU@example.com">Email</a>
+  <a href="assets/cv.pdf">CV</a>
+  --></p>
+</div></footer>
+<script src="js/weights.js"></script>
+<script src="js/controller.js"></script>
+<script src="js/demo.js"></script>
+</body>
+</html>
