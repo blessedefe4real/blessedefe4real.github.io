@@ -16,6 +16,7 @@ h3{font-size:clamp(1.75rem,3vw,2.35rem);font-weight:800}
 .hero{background:var(--blue);color:#fff}
 .hero a{color:#fff}
 .hero nav{display:flex;flex-wrap:wrap;gap:.25rem 1.75rem;padding-block:1.25rem;font-weight:600;font-size:1.0625rem}
+#menuLinks{display:flex;flex-wrap:wrap;gap:.25rem 1.75rem}.home,#menu{display:none}
 .hero nav a{text-decoration:none;padding-block:.35rem}.hero nav a:hover{text-decoration:underline}
 .intro{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1.5rem 3rem;align-items:end;padding-block:clamp(1.5rem,4vw,3.25rem) clamp(1.75rem,3.5vw,2.75rem)}
 h1{font-size:clamp(2.75rem,7vw,5.75rem);font-weight:850;line-height:.94;letter-spacing:-.035em}
@@ -77,3 +78,48 @@ footer .links{font-size:1.25rem}footer p{max-width:52ch;margin-top:1rem}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media(max-width:560px){svg text{font-size:21px}svg .wide{display:none}details li{overflow-wrap:anywhere}}
 @media(max-width:480px){.me{flex-direction:column;align-items:flex-start;gap:1.1rem}}
+
+/* Tablets and phones: project title first, then its picture; comfortable tap targets */
+@media(max-width:860px){
+  .project{display:flex;flex-direction:column;align-items:stretch;gap:0;padding-top:2rem;margin-top:2.5rem}
+  .project>div{display:contents}
+  .project h3{order:-2}.project .what{order:-1;margin:.5rem 0 1.1rem}
+  .project figure{margin-bottom:1.25rem}
+  .links{gap:.25rem 1.5rem}.links a,.picks a{display:inline-block;padding-block:.45rem}
+  .picks li{padding:.8rem 0 .6rem}
+  details li a{display:inline-block;padding-block:.4rem 0}details li span{margin-left:0}details li{padding-block:.4rem}
+  .controls label{display:inline-flex;align-items:center;min-height:44px}
+  .controls .speed{display:block}.speed input{height:44px;max-width:none}
+}
+@media(max-width:640px){
+  html{scroll-padding-top:3.7rem}
+  body{font-size:1.0625rem;line-height:1.55}
+  .w{width:calc(100% - 2.25rem)}
+  section{padding-block:3rem}
+  .js body{padding-top:3.75rem}
+  .js .hero nav{position:fixed;inset:0 0 auto;z-index:8;width:auto;margin:0;min-height:3.75rem;padding:.4rem 1.125rem;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:1rem;background:var(--blue);border-bottom:1px solid rgba(255,255,255,.3)}
+  .js .home{display:block;font-weight:800}
+  .js #menu{display:block;flex:none;min-height:44px;padding:.7rem 1rem .55rem}
+  .js #menuLinks{display:none;position:absolute;inset:100% 0 auto;background:var(--road);padding:.5rem 1.125rem 1rem;box-shadow:0 12px 20px rgba(0,30,60,.3);max-height:calc(100vh - 3.75rem);overflow-y:auto}
+  .js nav.open #menuLinks{display:block}
+  .js #menuLinks a{display:block;font-size:1.1875rem;padding:.8rem 0 .65rem;border-top:1px solid rgba(255,255,255,.22)}
+  .js #menuLinks a:first-child{border-top:0}
+  .intro{gap:1.1rem;padding-block:1.75rem 1.5rem}
+  h1{font-size:clamp(2.5rem,12.5vw,3.75rem)}
+  .me{flex-direction:row;align-items:flex-start;gap:1rem}.me img{width:clamp(88px,27vw,130px)}
+  .intro p{font-size:1.0625rem;line-height:1.45}
+  .panel{gap:1.25rem;padding-block:1.25rem 2rem}
+  .controls{gap:.6rem .75rem}.controls button{flex:1}
+  #trace{height:170px}
+  .lead{font-size:1.125rem}.project .what{font-size:1.125rem}
+  .project svg{padding:.5rem .25rem .25rem}
+  dl.r div{grid-template-columns:5.75rem 1fr;padding:.6rem 0}dl.r dt{font-size:1.3125rem}
+  .sub{margin-top:2.25rem}
+  summary{grid-template-columns:1fr auto 1rem;gap:0 .75rem;padding:.8rem 0 .65rem}
+  .tally{grid-column:2;grid-row:1;font-size:1rem;font-weight:600;text-align:right}
+  summary::after{grid-column:3;grid-row:1}
+  .about{grid-column:1/-1;grid-row:2;font-size:1rem;line-height:1.4}
+  .papers{margin-top:1.5rem}.papers b{font-size:1.125rem}
+  .two{gap:1.75rem}
+  footer .links{flex-direction:column;font-size:1.1875rem}
+}

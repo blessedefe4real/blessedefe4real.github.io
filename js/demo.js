@@ -30,18 +30,21 @@
     return { g: g, w: w, h: h };
   }
   function car(g, front, y, len, colour) {
-    var h = 17; g.fillStyle = colour; g.beginPath(); g.roundRect(front - len, y - h / 2, len, h, 5); g.fill();
+    var h = Math.max(17, len * 0.5); g.fillStyle = colour; g.beginPath(); g.roundRect(front - len, y - h / 2, len, h, 5); g.fill();
     g.fillStyle = "#00335d"; g.fillRect(front - len * 0.42, y - h / 2 + 3, len * 0.16, h - 6);
     g.fillRect(front - len * 0.86, y - h / 2 + 3, len * 0.1, h - 6);
   }
   function draw(part) {
-    var c = fit(road), g = c.g, y = c.h * 0.62, px = c.w / (cars.length * 60 + 28), i;
+    var c = fit(road), g = c.g, y = c.h * 0.62, n = cars.length, i;
+    var small = c.w < 700, len = small ? Math.max(32, c.w * 0.09) : 0;      // phones: draw the cars larger than scale
+    var px = small ? (c.w - len * (n + 1) - 24) / (n * 60) : c.w / (n * 60 + 28);
     var off = ((x + lead * part * 0.1) * px) % (9 * px);
     g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 2;
     g.beginPath(); g.moveTo(0, y + 32); g.lineTo(c.w, y + 32); g.stroke();
     g.setLineDash([3 * px, 6 * px]); g.lineDashOffset = off;
     g.beginPath(); g.moveTo(0, y - 30); g.lineTo(c.w, y - 30); g.stroke(); g.setLineDash([]);
-    var len = Math.max(4.5 * px, 20), front = c.w - 14 * px;
+    if (!small) len = Math.max(4.5 * px, 20);
+    var front = c.w - (small ? 12 : 14 * px);
     car(g, front, y, len, "#ffcb05");
     g.font = "600 15px Overpass, Arial"; g.textAlign = "center";
     var rear = front - len;
@@ -93,7 +96,7 @@
     draw(0);
   });
   reset(); slider.value = 56; show(); setPlay(running);
-  for (var i = 0; i < 40; i++) step();          // a little history, so the chart is not empty
+  for (var i = 0; i < 200; i++) step();          // a little history, so the chart is not empty
   pulse = 60; if (still) for (i = 0; i < 170; i++) step();
   draw(0); if (document.fonts) document.fonts.ready.then(function () { draw(0); });
   requestAnimationFrame(frame);
